@@ -40,6 +40,7 @@ export const api = {
   register: (body) => request("/auth/register", { method: "POST", body: JSON.stringify(body) }),
 
   getPedidos: () => request("/pedidos"),
+  rastrearPedido: (orden) => request(`/pedidos/rastrear/${encodeURIComponent(orden)}`),
   crearPedido: (body) => request("/pedidos", { method: "POST", body: JSON.stringify(body) }),
   actualizarEstadoPedido: (id, estado) =>
     request(`/pedidos/${id}/estado`, { method: "PATCH", body: JSON.stringify({ estado }) }),

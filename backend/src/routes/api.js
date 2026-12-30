@@ -41,6 +41,7 @@ router.delete("/productos/:id", requireAuth, requireAdmin, prodCtrl.eliminarProd
 
 // Pedidos
 router.get("/pedidos", requireAuth, requireAdmin, pedCtrl.listarPedidos);
+router.get("/pedidos/rastrear/:orden", pedCtrl.rastrearPedido);
 router.post("/pedidos", pedCtrl.crearPedido);
 router.patch("/pedidos/:id/estado", requireAuth, requireAdmin, pedCtrl.actualizarEstadoPedido);
 

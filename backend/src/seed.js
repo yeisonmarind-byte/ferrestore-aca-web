@@ -101,6 +101,34 @@ async function seed() {
       198000, 40, "Centelsa", "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=800&q=80", false,
       catMap["electricidad-iluminacion"]
     ],
+    [
+      "FS-1003",
+      "Rotomartillo SDS Plus 800W Uso Pesado",
+      "3 modos de operación (taladro, percutor y cincelador), energía de impacto 2.8 J y embrague de seguridad.",
+      459000, 11, "Makita", "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=800&q=80", true,
+      catMap["herramientas-electricas"]
+    ],
+    [
+      "FS-2003",
+      "Metro Láser Digital 40m + Nivel de Burbuja",
+      "Medición de distancia, área, volumen y Pitágoras con precisión milimétrica (+/- 2 mm) y pantalla retroiluminada.",
+      159000, 26, "Stanley", "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=800&q=80", false,
+      catMap["herramientas-manuales"]
+    ],
+    [
+      "FS-3002",
+      "Carretilla Reforzada Rueda Antipinchazo 100L",
+      "Platón en lámina calibre 18 anticorrosiva, chasis tubular de acero de alta resistencia para obra civil.",
+      289000, 9, "Truper", "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=800&q=80", false,
+      catMap["construccion-obra"]
+    ],
+    [
+      "FS-6002",
+      "Reflector LED Industrial 100W IP66 Exterior",
+      "Luz blanca fría 6500K de 9.000 lúmenes, carcasa en aluminio disipador resistente a lluvia y polvo.",
+      89000, 52, "Philips", "https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?auto=format&fit=crop&w=800&q=80", true,
+      catMap["electricidad-iluminacion"]
+    ],
   ];
 
   for (const p of productos) {

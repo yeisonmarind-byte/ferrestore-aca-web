@@ -113,4 +113,37 @@ async function actualizarEstadoPedido(req, res, next) {
   }
 }
 
-module.exports = { listarPedidos, crearPedido, actualizarEstadoPedido };
+async function rastrearPedido(req, res, next) {
+  try {
+    const orden = (req.params.orden || "").trim().toUpperCase();
+    if (!orden) {
+      return res.status(400).json({ ok: false, error: "Número de orden requerido" });
+    }
+    const r = await pool.query(
+      `SELECT p.numero_orden, p.cliente_nombre, p.ciudad, p.estado, p.total, p.creado_en,
+        COALESCE(
+          json_agg(
+            json_build_object(
+              'producto_nombre', pr.nombre,
+              'cantidad', dp.cantidad,
+              'subtotal', dp.subtotal
+            )
+          ) FILTER (WHERE dp.id IS NOT NULL), '[]'
+        ) AS items
+       FROM pedidos p
+       LEFT JOIN detalle_pedidos dp ON dp.pedido_id = p.id
+       LEFT JOIN productos pr ON pr.id = dp.producto_id
+       WHERE UPPER(p.numero_orden) = $1
+       GROUP BY p.id`,
+      [orden]
+    );
+    if (!r.rows.length) {
+      return res.status(404).json({ ok: false, error: `No existe la orden ${orden}` });
+    }
+    res.json({ ok: true, pedido: r.rows[0] });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { listarPedidos, crearPedido, actualizarEstadoPedido, rastrearPedido };

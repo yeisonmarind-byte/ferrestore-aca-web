@@ -8,6 +8,8 @@ import {
   LogOut,
   Globe,
   LayoutDashboard,
+  PackageSearch,
+  Heart,
 } from "lucide-react";
 
 export default function Navbar({
@@ -16,6 +18,7 @@ export default function Navbar({
   busqueda,
   setBusqueda,
   cartCount,
+  favCount,
   currency,
   setCurrency,
   usuario,
@@ -23,15 +26,20 @@ export default function Navbar({
 }) {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      {/* Cinta superior informativa global */}
       <div className="bg-slate-950 text-slate-200 text-xs py-1.5 px-4">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 flex-wrap">
           <span className="flex items-center gap-1.5 font-medium">
             <Globe className="w-3.5 h-3.5 text-orange-400" />
-            FerreStore Global Supply — Envíos nacionales e internacionales certificados
+            FerreStore Global Supply — Suministros Industriales & Construcción Certificada
           </span>
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline text-slate-400">Moneda:</span>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setVista("rastreo")}
+              className="flex items-center gap-1 text-slate-300 hover:text-orange-400 font-semibold transition"
+            >
+              <PackageSearch className="w-3.5 h-3.5" />
+              <span>Rastrear pedido</span>
+            </button>
             <div className="inline-flex rounded-md bg-slate-800 p-0.5">
               <button
                 onClick={() => setCurrency("COP")}
@@ -39,7 +47,7 @@ export default function Navbar({
                   currency === "COP" ? "bg-orange-500 text-white" : "text-slate-300 hover:text-white"
                 }`}
               >
-                🇨🇴 COP
+                COP
               </button>
               <button
                 onClick={() => setCurrency("USD")}
@@ -47,14 +55,13 @@ export default function Navbar({
                   currency === "USD" ? "bg-orange-500 text-white" : "text-slate-300 hover:text-white"
                 }`}
               >
-                🇺🇸 USD
+                USD
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Navegación principal */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
         <button
           onClick={() => setVista("catalogo")}
@@ -73,7 +80,6 @@ export default function Navbar({
           </div>
         </button>
 
-        {/* Buscador */}
         <div className="flex-1 max-w-md min-w-[200px] order-3 md:order-2 w-full md:w-auto">
           <div className="relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -90,8 +96,7 @@ export default function Navbar({
           </div>
         </div>
 
-        {/* Acciones */}
-        <div className="flex items-center gap-2 sm:gap-3 order-2 md:order-3">
+        <div className="flex items-center gap-2 sm:gap-2.5 order-2 md:order-3">
           {usuario?.rol === "admin" && (
             <button
               onClick={() => setVista("admin")}
@@ -102,9 +107,24 @@ export default function Navbar({
               }`}
             >
               <LayoutDashboard className="w-4 h-4 text-orange-500" />
-              <span className="hidden sm:inline">Panel Admin</span>
+              <span className="hidden sm:inline">Admin</span>
             </button>
           )}
+
+          <button
+            onClick={() => setVista("favoritos")}
+            title="Mis Favoritos"
+            className={`relative px-3 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition ${
+              vista === "favoritos"
+                ? "bg-rose-600 text-white"
+                : "bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-600"
+            }`}
+          >
+            <Heart className="w-4 h-4" />
+            {favCount > 0 && (
+              <span className="text-[11px] font-extrabold">{favCount}</span>
+            )}
+          </button>
 
           <button
             onClick={() => setVista("carrito")}

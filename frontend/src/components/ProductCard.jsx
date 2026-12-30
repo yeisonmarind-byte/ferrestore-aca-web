@@ -1,5 +1,8 @@
-import React from "react";
-import { ShoppingBag, Eye, PackageCheck } from "lucide-react";
+import React, { useState } from "react";
+import { ShoppingBag, Eye, PackageCheck, Heart } from "lucide-react";
+
+const FALLBACK_IMG =
+  "https://images.unsplash.com/photo-1581244277943-fe4a9c777189?auto=format&fit=crop&w=800&q=80";
 
 export function formatMoney(cop, currency) {
   const num = Number(cop || 0);
@@ -13,17 +16,17 @@ export function formatMoney(cop, currency) {
   }).format(num);
 }
 
-export default function ProductCard({ producto, currency, onVerDetalle, onAgregar }) {
+export default function ProductCard({ producto, currency, isFav, onToggleFav, onVerDetalle, onAgregar }) {
+  const [imgSrc, setImgSrc] = useState(producto.imagen_url || FALLBACK_IMG);
   const sinStock = producto.stock <= 0;
 
   return (
-    <article className="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:border-orange-200 transition-all duration-200 flex flex-col">
+    <article className="group bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-0.5 hover:border-orange-200 transition-all duration-200 flex flex-col">
       <div className="relative h-48 bg-slate-100 overflow-hidden">
         <img
-          src={
-            producto.imagen_url ||
-            "https://images.unsplash.com/photo-1581244277943-fe4a9c777189?auto=format&fit=crop&w=800&q=80"
-          }
+          src={imgSrc}
+          onError={() => setImgSrc(FALLBACK_IMG)}
+          loading="lazy"
           alt={producto.nombre}
           className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
         />
@@ -32,25 +35,36 @@ export default function ProductCard({ producto, currency, onVerDetalle, onAgrega
             {producto.marca}
           </span>
           {producto.destacado && (
-            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-500 text-white">
-              Top Ventas
+            <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-orange-500 text-white shadow">
+              Destacado
             </span>
           )}
         </div>
-        <button
-          onClick={() => onVerDetalle(producto)}
-          title="Ver ficha técnica"
-          className="absolute bottom-3 right-3 p-2 rounded-xl bg-white/95 text-slate-800 shadow hover:bg-orange-600 hover:text-white transition"
-        >
-          <Eye className="w-4 h-4" />
-        </button>
+        <div className="absolute top-3 right-3 flex flex-col gap-1.5">
+          <button
+            onClick={() => onToggleFav(producto.id)}
+            title="Guardar en favoritos"
+            className={`p-2 rounded-xl shadow backdrop-blur-sm transition ${
+              isFav ? "bg-rose-600 text-white" : "bg-white/90 text-slate-700 hover:text-rose-600"
+            }`}
+          >
+            <Heart className={`w-4 h-4 ${isFav ? "fill-current" : ""}`} />
+          </button>
+          <button
+            onClick={() => onVerDetalle(producto)}
+            title="Ver ficha técnica"
+            className="p-2 rounded-xl bg-white/90 text-slate-800 shadow hover:bg-orange-600 hover:text-white transition"
+          >
+            <Eye className="w-4 h-4" />
+          </button>
+        </div>
       </div>
 
       <div className="p-4 flex-1 flex flex-col justify-between gap-3">
         <div>
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-orange-600 mb-1">
-            <span>{producto.categoria_nombre}</span>
-            <span className="text-slate-400">{producto.sku}</span>
+            <span className="truncate">{producto.categoria_nombre}</span>
+            <span className="text-slate-400 font-mono">{producto.sku}</span>
           </div>
           <h3
             onClick={() => onVerDetalle(producto)}
