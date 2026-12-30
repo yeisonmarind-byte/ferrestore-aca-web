@@ -49,7 +49,7 @@ async function seed() {
       "FS-1001",
       "Taladro Percutor Inalámbrico 20V Brushless",
       "Motor sin escobillas de alto torque (65 Nm), incluye 2 baterías de litio 2.0Ah, cargador rápido y maletín rígido.",
-      389000, 18, "DeWalt", "https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=800&q=80", true,
+      389000, 18, "DeWalt", "/img/taladro.jpg", true,
       catMap["herramientas-electricas"]
     ],
     [
@@ -77,14 +77,14 @@ async function seed() {
       "FS-3001",
       "Cemento Gris Uso Estructural x 50 kg",
       "Alta resistencia inicial y final para losas, columnas, vigas y mampostería estructural.",
-      34900, 210, "Argos", "https://images.unsplash.com/photo-1518709766631-a6a7f45921c3?auto=format&fit=crop&w=800&q=80", false,
+      34900, 210, "Argos", "/img/cemento.jpg", false,
       catMap["construccion-obra"]
     ],
     [
       "FS-4001",
       "Vinilo Tipo 1 Lavable Blanco Puro (Cuñete 5 Gal)",
       "Pintura acrílica arquitectónica de máximo cubrimiento y bajo olor para interiores y fachadas.",
-      228000, 22, "Pintuco", "https://images.unsplash.com/photo-1562259949-e8e7689d7828?auto=format&fit=crop&w=800&q=80", true,
+      228000, 22, "Pintuco", "/img/pintura.jpg", true,
       catMap["pinturas-acabados"]
     ],
     [
@@ -98,7 +98,7 @@ async function seed() {
       "FS-6001",
       "Rollo Cable Eléctrico THHN Calibre 12 (100 Metros)",
       "Conductor de cobre electrolítico 100 % certificado RETIE, aislamiento en PVC + chaqueta de nylon resistente al calor.",
-      198000, 40, "Centelsa", "https://images.unsplash.com/photo-1558346490-a72e53ae2d4f?auto=format&fit=crop&w=800&q=80", false,
+      198000, 40, "Centelsa", "/img/cable.jpg", false,
       catMap["electricidad-iluminacion"]
     ],
     [
@@ -119,14 +119,14 @@ async function seed() {
       "FS-3002",
       "Carretilla Reforzada Rueda Antipinchazo 100L",
       "Platón en lámina calibre 18 anticorrosiva, chasis tubular de acero de alta resistencia para obra civil.",
-      289000, 9, "Truper", "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=800&q=80", false,
+      289000, 9, "Truper", "/img/carretilla.jpg", false,
       catMap["construccion-obra"]
     ],
     [
       "FS-6002",
       "Reflector LED Industrial 100W IP66 Exterior",
       "Luz blanca fría 6500K de 9.000 lúmenes, carcasa en aluminio disipador resistente a lluvia y polvo.",
-      89000, 52, "Philips", "https://images.unsplash.com/photo-1565814329452-e1efa11c5b89?auto=format&fit=crop&w=800&q=80", true,
+      89000, 52, "Philips", "/img/reflector.jpg", true,
       catMap["electricidad-iluminacion"]
     ],
   ];
@@ -135,7 +135,7 @@ async function seed() {
     await pool.query(
       `INSERT INTO productos (sku, nombre, descripcion, precio, stock, marca, imagen_url, destacado, categoria_id)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-       ON CONFLICT (sku) DO NOTHING`,
+       ON CONFLICT (sku) DO UPDATE SET imagen_url = EXCLUDED.imagen_url`,
       p
     );
   }
