@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   PackageSearch,
   Heart,
+  Calculator,
 } from "lucide-react";
 
 export default function Navbar({
@@ -33,6 +34,13 @@ export default function Navbar({
             FerreStore Global Supply — Suministros Industriales & Construcción Certificada
           </span>
           <div className="flex items-center gap-4">
+            <button
+              onClick={() => setVista("cotizador")}
+              className="flex items-center gap-1 text-slate-300 hover:text-orange-400 font-semibold transition"
+            >
+              <Calculator className="w-3.5 h-3.5" />
+              <span>Cotizador de Obra</span>
+            </button>
             <button
               onClick={() => setVista("rastreo")}
               className="flex items-center gap-1 text-slate-300 hover:text-orange-400 font-semibold transition"

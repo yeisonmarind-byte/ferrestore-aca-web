@@ -14,8 +14,9 @@ import {
   ArrowUpDown,
   Award,
   Clock,
+  Calculator,
 } from "lucide-react";
-import { api } from "./api";
+import { api, isCloudDemoMode } from "./api";
 import Navbar from "./components/Navbar";
 import ProductCard, { formatMoney } from "./components/ProductCard";
 import AdminPanel from "./components/AdminPanel";
@@ -69,6 +70,8 @@ export default function App() {
 
   const [rastreoInput, setRastreoInput] = useState("ORD-100001");
   const [rastreoData, setRastreoData] = useState(null);
+  const [metrosObra, setMetrosObra] = useState(25);
+  const [tipoObra, setTipoObra] = useState("pintura");
 
   const [authMode, setAuthMode] = useState("login");
   const [authForm, setAuthForm] = useState({ nombre: "", email: "", password: "" });
@@ -741,11 +744,87 @@ export default function App() {
         {vista === "admin" && usuario?.rol === "admin" && (
           <AdminPanel categorias={categorias} productos={productos} currency={currency} onRefresh={cargarDatos} onNotify={notify} />
         )}
+
+        {/* ================= VISTA 8: COTIZADOR DE OBRA INTERACTIVO ================= */}
+        {vista === "cotizador" && (
+          <div className="max-w-2xl mx-auto space-y-6">
+            <button onClick={() => setVista("catalogo")} className="inline-flex items-center gap-2 text-sm font-bold text-slate-600">
+              <ArrowLeft className="w-4 h-4" /> Volver a la tienda
+            </button>
+            <div className="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm space-y-5">
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-2xl bg-orange-50 text-orange-600">
+                  <Calculator className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-extrabold text-slate-900">Calculadora Rápida de Materiales</h2>
+                  <p className="text-xs text-slate-500">Calcula cuánto material necesitas según los metros cuadrados (m²) de tu proyecto</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 mb-1">Tipo de trabajo</label>
+                  <select
+                    value={tipoObra}
+                    onChange={(e) => setTipoObra(e.target.value)}
+                    className="w-full px-3 py-2.5 text-sm font-bold border border-slate-200 rounded-xl bg-white"
+                  >
+                    <option value="pintura">Pintura de Muros / Fachada</option>
+                    <option value="cemento">Losa o Piso en Cemento</option>
+                    <option value="cable">Instalación Eléctrica (Cableado)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-600 mb-1">Área estimada (m²)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="5000"
+                    value={metrosObra}
+                    onChange={(e) => setMetrosObra(Math.max(1, Number(e.target.value)))}
+                    className="w-full px-3 py-2.5 text-sm font-bold border border-slate-200 rounded-xl"
+                  />
+                </div>
+              </div>
+
+              {(() => {
+                const sku = tipoObra === "pintura" ? "FS-4001" : tipoObra === "cemento" ? "FS-3001" : "FS-6001";
+                const rend = tipoObra === "pintura" ? 35 : tipoObra === "cemento" ? 4 : 18;
+                const cant = Math.max(1, Math.ceil(metrosObra / rend));
+                const prod = productos.find((p) => p.sku === sku) || productos[0];
+                if (!prod) return null;
+                return (
+                  <div className="bg-slate-50 rounded-2xl p-5 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div>
+                      <div className="text-xs font-bold uppercase text-orange-600">Recomendación técnica para {metrosObra} m²</div>
+                      <div className="text-lg font-extrabold text-slate-900 mt-0.5">{cant} unidad(es) de {prod.nombre}</div>
+                      <div className="text-sm font-bold text-slate-600 mt-1">
+                        Costo estimado: {formatMoney(Number(prod.precio) * cant, currency)}
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        agregarAlCarrito(prod, cant);
+                        setVista("carrito");
+                      }}
+                      className="px-5 py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shrink-0"
+                    >
+                      Agregar {cant} al Carrito
+                    </button>
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+        )}
       </main>
 
       <footer className="bg-slate-950 text-slate-400 text-xs py-6 px-4 mt-10">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-          <div><b className="text-white">FerreStore Global</b> — Plataforma Full-Stack (React + Express + PostgreSQL)</div>
+          <div>
+            <b className="text-white">FerreStore Global</b> — {isCloudDemoMode() ? "🌐 Cloud Global (Firebase Hosting)" : "🟢 Conectado a PostgreSQL en vivo"}
+          </div>
           <div>API Docs en <code>/api-docs</code> (Swagger OpenAPI)</div>
         </div>
       </footer>
