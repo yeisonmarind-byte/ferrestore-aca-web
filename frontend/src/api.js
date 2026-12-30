@@ -1,4 +1,4 @@
-import { FALLBACK_CATEGORIAS, FALLBACK_PRODUCTOS, FALLBACK_PEDIDOS } from "../data/fallbackData";
+import { FALLBACK_CATEGORIAS, FALLBACK_PRODUCTOS, FALLBACK_PEDIDOS } from "./data/fallbackData";
 
 const API_BASE =
   import.meta.env.VITE_API_URL ||
