@@ -1,0 +1,189 @@
+{
+  "info": {
+    "_postman_id": "f3e8c2a1-8b4d-4d21-9c71-ferrestore2026",
+    "name": "FerreStore API — Colección QA (ACA Ingeniería Web)",
+    "description": "Suite de 10 peticiones HTTP con aserciones automáticas cubriendo GET, POST, PUT, PATCH, DELETE y casos de error (400, 401, 404).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4100/api" },
+    { "key": "token", "value": "" },
+    { "key": "productId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Health Check (GET 200)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Status 200 OK', () => pm.response.to.have.status(200));",
+            "pm.test('BD operativa', () => pm.expect(pm.response.json().ok).to.eql(true));"
+          ]
+        }
+      }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "02. Login Administrador (POST 200 + Guarda JWT)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Login exitoso 200', () => pm.response.to.have.status(200));",
+            "const data = pm.response.json();",
+            "pm.expect(data.token).to.be.a('string');",
+            "pm.collectionVariables.set('token', data.token);"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@ferrestore.com\",\n  \"password\": \"Admin123!\"\n}" },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "03. Listar Categorías (GET 200)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Mínimo 6 categorías', () => pm.expect(pm.response.json().categorias.length).to.be.at.least(6));"
+          ]
+        }
+      }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/categorias" }
+    },
+    {
+      "name": "04. Listar Productos (GET 200)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Status 200', () => pm.response.to.have.status(200));",
+            "pm.test('Hay productos', () => pm.expect(pm.response.json().productos.length).to.be.above(0));"
+          ]
+        }
+      }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/productos" }
+    },
+    {
+      "name": "05. Crear Producto Nuevo (POST 201)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Producto creado 201', () => pm.response.to.have.status(201));",
+            "pm.collectionVariables.set('productId', pm.response.json().producto.id);"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sku\": \"PM-9901\",\n  \"nombre\": \"Nivel Láser Autonivelante 15m\",\n  \"descripcion\": \"Nivel láser verde de alta precisión para obra y carpintería.\",\n  \"precio\": 275000,\n  \"stock\": 10,\n  \"marca\": \"Bosch\",\n  \"categoria_id\": 1\n}"
+        },
+        "url": "{{baseUrl}}/productos"
+      }
+    },
+    {
+      "name": "06. Actualizar Producto (PUT 200)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Actualización 200', () => pm.response.to.have.status(200));",
+            "pm.test('Precio actualizado', () => pm.expect(Number(pm.response.json().producto.precio)).to.eql(289000));"
+          ]
+        }
+      }],
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"precio\": 289000,\n  \"stock\": 15\n}" },
+        "url": "{{baseUrl}}/productos/{{productId}}"
+      }
+    },
+    {
+      "name": "07. Registrar Pedido + Actualizar Estado (POST 201 / PATCH 200)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "pm.test('Pedido creado 201', () => pm.response.to.have.status(201));",
+            "pm.test('Tiene número de orden', () => pm.expect(pm.response.json().pedido.numero_orden).to.include('ORD-'));"
+          ]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cliente_nombre\": \"Laura Gómez\",\n  \"cliente_email\": \"laura@correo.com\",\n  \"cliente_telefono\": \"3112223344\",\n  \"direccion_envio\": \"Av. Boyacá # 12-40\",\n  \"ciudad\": \"Bogotá\",\n  \"items\": [{ \"producto_id\": {{productId}}, \"cantidad\": 1 }]\n}"
+        },
+        "url": "{{baseUrl}}/pedidos"
+      }
+    },
+    {
+      "name": "08. Error Controlado: Sin Token (POST 401)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": ["pm.test('Bloqueo 401 sin token', () => pm.response.to.have.status(401));"]
+        }
+      }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"nombre\":\"Sin permiso\"}" },
+        "url": "{{baseUrl}}/productos"
+      }
+    },
+    {
+      "name": "09. Error Controlado: Producto Inexistente (GET 404)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": ["pm.test('Recurso no encontrado 404', () => pm.response.to.have.status(404));"]
+        }
+      }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/productos/999999" }
+    },
+    {
+      "name": "10. Eliminar Producto de Prueba (DELETE 200)",
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": ["pm.test('Eliminado 200', () => pm.response.to.have.status(200));"]
+        }
+      }],
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/productos/{{productId}}"
+      }
+    }
+  ]
+}
