@@ -1,4 +1,8 @@
-const API_BASE = import.meta.env.VITE_API_URL || "/api";
+const API_BASE =
+  import.meta.env.VITE_API_URL ||
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "/api"
+    : "http://localhost:4100/api");
 
 async function request(path, options = {}) {
   const token = localStorage.getItem("ferrestore_token");

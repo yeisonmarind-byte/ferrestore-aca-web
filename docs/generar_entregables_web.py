@@ -254,8 +254,8 @@ add_h1("7. Enlaces del Proyecto")
 add_table(
     ["Recurso", "Enlace Verificado"],
     [
-        ["Repositorio GitHub", "[Pegar aquí URL de tu repositorio en GitHub]"],
-        ["Sitio Web Desplegado (Nube Free Tier)", "[Pegar aquí URL pública de Firebase Hosting: https://....web.app]"],
+        ["Repositorio GitHub", "https://github.com/yeisonmarind-byte/ferrestore-aca-web"],
+        ["Sitio Web Desplegado (Nube Free Tier)", "https://ferrestore-web.web.app"],
         ["Video Pitch de Sustentación (YouTube)", "[Pegar aquí URL de YouTube (Público o No listado)]"],
     ],
 )
